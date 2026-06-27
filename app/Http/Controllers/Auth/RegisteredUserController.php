@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\School;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -37,10 +38,19 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Get the first school or create a default one
+        $school = School::first() ?? School::create([
+            'name' => 'Default School',
+            'address' => '123 School Street',
+            'contact_email' => 'admin@school.com',
+        ]);
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'school_id' => $school->id,
+            'email_verified_at' => now(),
         ]);
 
         event(new Registered($user));

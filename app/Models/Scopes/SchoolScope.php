@@ -14,8 +14,11 @@ class SchoolScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        if (Auth::check()) {
-            $builder->where('school_id', Auth::user()->school_id);
+        if (Auth::hasUser()) {
+            $userSchoolId = Auth::user()->school_id;
+            if ($userSchoolId) {
+                $builder->where($model->getTable() . '.school_id', $userSchoolId);
+            }
         }
     }
 }
